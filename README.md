@@ -1,29 +1,63 @@
-# TWRP para Asus Zenfone 3 (ZE552KL / Z012D)
+# TWRP for Asus Zenfone 3 (ZE552KL / Z012D)
 
-Device tree + workflow do GitHub Actions para compilar um TWRP novo na nuvem.
+Device tree and GitHub Actions workflow to build a newer TWRP for the Asus Zenfone 3 (ZE552KL, Snapdragon 625 / msm8953) in the cloud, with no local Linux setup.
 
-## Como usar
+> **Status:** untested. The device tree was written without access to the device, so always test with `fastboot boot` before flashing.
 
-1. Crie um repositorio no GitHub e suba tudo isto.
-2. Coloque o `recovery.img` original (extraido do aparelho, 32 MB) em `stock/recovery.img`
-   e faca commit. O workflow extrai kernel, cmdline e offsets dele sozinho.
-3. Aba **Actions** > **Build TWRP (ZE552KL / Z012D)** > **Run workflow**.
-   Branch padrao: `twrp-12.1`. Se nao bootar, rode de novo com `twrp-11` ou `twrp-9.0`.
-4. Ao final (1h30 a 3h) baixe o `recovery.img` em **Artifacts**.
+## How it works
 
-## Extrair o recovery atual (dentro do TWRP)
+The workflow downloads the TWRP minimal manifest, extracts the kernel, cmdline and offsets from your stock `recovery.img` (via `tools/unpack_recovery.py`), builds `recovery.img`, and publishes it as a downloadable artifact.
 
-    adb shell dd if=/dev/block/bootdevice/by-name/recovery of=/sdcard/recovery.img
-    adb pull /sdcard/recovery.img
+## Usage
 
-## Testar sem gravar
+1. Pull your current recovery from the phone (while booted in TWRP):
 
-    adb reboot bootloader
-    fastboot boot recovery.img
+   ```
+   adb shell dd if=/dev/block/bootdevice/by-name/recovery of=/sdcard/recovery.img
+   adb pull /sdcard/recovery.img
+   ```
 
-Se funcionar, grave com `fastboot flash recovery recovery.img`.
+2. Compress it as `recovery.zip` (a zip containing `recovery.img`) and put it in `stock/`.
+   The zip keeps it under GitHub's 25 MB browser upload limit.
+3. Make sure `.github/workflows/build.yml` exists in the repository.
+4. Go to **Actions** > **Build TWRP (ZE552KL / Z012D)** > **Run workflow**.
+   The default branch is `twrp-12.1`. If the result does not boot, run again with `twrp-11` or `twrp-9.0`.
+5. After the build finishes (about 1.5 to 3 hours), download `recovery.img` from **Artifacts**.
 
-## Pontos nao verificados
+## Testing
 
-- `TW_BRIGHTNESS_PATH`, `TW_INPUT_BLACKLIST` e as flags de criptografia sao valores
-  comuns do msm8953; se o brilho ou o /data nao funcionarem, ajuste em `BoardConfig.mk`.
+Boot the image without flashing it:
+
+```
+adb reboot bootloader
+fastboot boot recovery.img
+```
+
+If touch, display brightness and `/data` all work, flash it:
+
+```
+fastboot flash recovery recovery.img
+```
+
+## Repository layout
+
+| Path | Purpose |
+| --- | --- |
+| `.github/workflows/build.yml` | Cloud build workflow |
+| `device/asus/Z012D/` | TWRP device tree (`BoardConfig.mk`, `recovery.fstab`, product makefiles) |
+| `tools/unpack_recovery.py` | Extracts kernel, dt and boot parameters from the stock recovery |
+| `stock/` | Put your stock `recovery.zip` here |
+
+## Known uncertainties
+
+These values are common for msm8953 devices and were not verified on the device:
+
+- `TW_BRIGHTNESS_PATH` and `TW_INPUT_BLACKLIST` (display brightness, touch)
+- Encryption flags (`TW_INCLUDE_CRYPTO`, `encryptable=footer` in `recovery.fstab`), so `/data` may not decrypt
+- Whether the newer TWRP branches work with the stock kernel
+
+Partition names and the recovery partition size (32 MB) were checked on a real device.
+
+## Disclaimer
+
+Flash at your own risk. Back up your data first.
