@@ -36,6 +36,17 @@ $(error Rode tools/unpack_recovery.py com o recovery.img original antes de compi
 endif
 include $(DEVICE_PATH)/prebuilt/params.mk
 
+# Garante parametros que o recovery precisa, caso o boot.img nao os tenha
+ifeq (,$(findstring androidboot.bootdevice,$(BOARD_KERNEL_CMDLINE)))
+BOARD_KERNEL_CMDLINE += androidboot.bootdevice=7824900.sdhci
+endif
+ifeq (,$(findstring androidboot.hardware,$(BOARD_KERNEL_CMDLINE)))
+BOARD_KERNEL_CMDLINE += androidboot.hardware=qcom
+endif
+ifeq (,$(findstring androidboot.selinux,$(BOARD_KERNEL_CMDLINE)))
+BOARD_KERNEL_CMDLINE += androidboot.selinux=permissive
+endif
+
 BOARD_BOOT_HEADER_VERSION := 0
 BOARD_MKBOOTIMG_ARGS := --kernel_offset $(BOARD_KERNEL_OFFSET) --ramdisk_offset $(BOARD_RAMDISK_OFFSET) --tags_offset $(BOARD_KERNEL_TAGS_OFFSET) --header_version $(BOARD_BOOT_HEADER_VERSION)
 TARGET_PREBUILT_KERNEL := $(DEVICE_PATH)/prebuilt/Image.gz-dtb

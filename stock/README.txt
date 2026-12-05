@@ -1,2 +1,2 @@
-Coloque aqui o recovery.img original do aparelho com o nome: recovery.img
-(o workflow extrai o kernel e os parametros dele automaticamente)
+Coloque aqui o boot.zip (zip contendo o boot.img puxado do aparelho com o LineageOS) ou o recovery.zip.
+Se existir boot.img, o kernel dele e usado; senao, o do recovery.img.

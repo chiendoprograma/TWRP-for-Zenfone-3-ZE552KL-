@@ -20,8 +20,7 @@ The workflow downloads the TWRP minimal manifest, extracts the kernel, cmdline a
 2. Compress it as `recovery.zip` (a zip containing `recovery.img`) and put it in `stock/`.
    The zip keeps it under GitHub's 25 MB browser upload limit.
 3. Make sure `.github/workflows/build.yml` exists in the repository.
-4. Go to **Actions** > **Build TWRP (ZE552KL / Z012D)** > **Run workflow**.
-   The default branch is `twrp-12.1`. If the result does not boot, run again with `twrp-11` or `twrp-9.0`.
+4. Go to **Actions** > **Build TWRP (ZE552KL / Z012D)** > **Run workflow**. It builds `twrp-12.1` and `twrp-11` in parallel.
 5. After the build finishes (about 1.5 to 3 hours), download `recovery.img` from **Artifacts**.
 
 ## Testing
