@@ -9,7 +9,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        branch: [twrp-12.1, twrp-11]
+        branch: [twrp-11, twrp-9.0]
     timeout-minutes: 300
     steps:
       - name: Checkout do device tree
@@ -42,6 +42,13 @@ jobs:
           chmod a+x ~/bin/repo
           git config --global user.name "twrp-build"
           git config --global user.email "twrp-build@example.com"
+
+      - name: Python 2 (somente twrp-9.0)
+        if: matrix.branch == 'twrp-9.0'
+        run: |
+          sudo apt-get install -y python2
+          sudo ln -sf /usr/bin/python2 /usr/local/bin/python
+          python --version
 
       - name: Baixar fontes do TWRP
         run: |
