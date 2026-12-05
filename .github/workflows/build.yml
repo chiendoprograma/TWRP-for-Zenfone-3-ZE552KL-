@@ -17,13 +17,18 @@ jobs:
         with:
           path: src
 
-      - name: Extrair kernel do recovery.img original
+      - name: Extrair kernel (boot.img do LineageOS, ou recovery.img)
         run: |
           cd src/stock
-          if [ -f recovery.zip ]; then unzip -o recovery.zip; fi
-          test -f recovery.img || { echo "Coloque stock/recovery.zip (com o recovery.img dentro) ou stock/recovery.img"; exit 1; }
+          for z in recovery.zip boot.zip; do
+            if [ -f "$z" ]; then unzip -o "$z"; fi
+          done
+          if [ -f boot.img ]; then SRC=boot.img; elif [ -f recovery.img ]; then SRC=recovery.img; else
+            echo "Coloque stock/boot.zip (com boot.img) ou stock/recovery.zip (com recovery.img)"; exit 1
+          fi
+          echo "Usando $SRC"
           cd ../..
-          python3 src/tools/unpack_recovery.py src/stock/recovery.img src/device/asus/Z012D/prebuilt
+          python3 src/tools/unpack_recovery.py src/stock/$SRC src/device/asus/Z012D/prebuilt
 
       - name: Liberar espaco em disco
         run: |
