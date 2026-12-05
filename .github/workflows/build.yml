@@ -2,15 +2,14 @@ name: Build TWRP (ZE552KL / Z012D)
 
 on:
   workflow_dispatch:
-    inputs:
-      branch:
-        description: "Branch do minimal manifest (twrp-12.1, twrp-11 ou twrp-9.0)"
-        default: "twrp-12.1"
-        required: true
 
 jobs:
   build:
     runs-on: ubuntu-22.04
+    strategy:
+      fail-fast: false
+      matrix:
+        branch: [twrp-12.1, twrp-11]
     timeout-minutes: 300
     steps:
       - name: Checkout do device tree
@@ -47,7 +46,7 @@ jobs:
       - name: Baixar fontes do TWRP
         run: |
           mkdir ~/twrp && cd ~/twrp
-          ~/bin/repo init --depth=1 -u https://github.com/minimal-manifest-twrp/platform_manifest_twrp_aosp.git -b ${{ github.event.inputs.branch }}
+          ~/bin/repo init --depth=1 -u https://github.com/minimal-manifest-twrp/platform_manifest_twrp_aosp.git -b ${{ matrix.branch }}
           ~/bin/repo sync -c -j$(nproc --all) --force-sync --no-clone-bundle --no-tags
 
       - name: Copiar device tree
@@ -67,5 +66,5 @@ jobs:
       - name: Enviar recovery.img
         uses: actions/upload-artifact@v4
         with:
-          name: twrp-Z012D-${{ github.event.inputs.branch }}
+          name: twrp-Z012D-${{ matrix.branch }}
           path: ~/twrp/out/target/product/Z012D/recovery.img
