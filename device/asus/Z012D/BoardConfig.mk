@@ -85,5 +85,8 @@ TW_DEFAULT_BRIGHTNESS := 120
 TW_HAS_DOWNLOAD_MODE := false
 TW_NO_REBOOT_BOOTLOADER := false
 
-# Criptografia (FDE). Se o /data nao descriptografar, me avise.
+# Criptografia (FDE com chave em hardware Qualcomm)
 TW_INCLUDE_CRYPTO := true
+# Usa o vold/keymaster/qseecomd do proprio LineageOS (em /system) para descriptografar o /data
+TW_CRYPTO_USE_SYSTEM_VOLD := true
+TW_CRYPTO_SYSTEM_VOLD_DEBUG := true
