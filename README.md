@@ -1,5 +1,16 @@
 # TWRP for ASUS Zenfone 3 (ZE552KL / Z012D)
 
+> [!NOTE]
+> **Status: the stock TWRP is the working version.**
+> I tried to update TWRP for this device, but the newer builds had problems, so the TWRP 3.1.0 image in this repository is the one that works and the one I recommend.
+>
+> What went wrong with the newer builds:
+> - The `twrp-12.1` build was too large for the 32 MiB recovery partition.
+> - `twrp-11` and `twrp-9.0` built with the stock 2017 kernel did not boot (the phone fell back to fastboot).
+> - `twrp-9.0` built with the kernel from a running LineageOS 16 boot image does boot, and touch, brightness and partition mounting work, but it cannot decrypt an encrypted `/data` and ADB over USB does not work.
+>
+> The experimental files are kept only for reference. See "Experimental" at the bottom of this README.
+
 A copy of a working **TWRP 3.1.0 recovery image for the ASUS Zenfone 3 (ZE552KL, codename Z012D)**, dumped unmodified from a device, plus an unfinished experiment to build a newer TWRP.
 
 > **Use at your own risk.** Flashing a recovery can leave a device unbootable. Back up your data and your current recovery first.
