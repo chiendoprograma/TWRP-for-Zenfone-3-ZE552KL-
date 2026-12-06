@@ -1,9 +1,9 @@
-# Importado por init.rc do TWRP como /init.recovery.${ro.hardware}.rc (ro.hardware=qcom)
+# Imported by TWRP's init.rc as /init.recovery.${ro.hardware}.rc (ro.hardware=qcom)
 
 on init
-    # Android 8+ nao cria mais este link sozinho; o fstab usa /dev/block/bootdevice
+    # Android 8+ init no longer creates this link by itself; the fstab uses /dev/block/bootdevice
     symlink /dev/block/platform/soc/${ro.boot.bootdevice} /dev/block/bootdevice
 
 on boot
-    # Garante que o adbd seja iniciado (usa as regras de init.recovery.usb.rc)
+    # Make sure adbd starts (uses the rules in init.recovery.usb.rc)
     setprop sys.usb.config adb

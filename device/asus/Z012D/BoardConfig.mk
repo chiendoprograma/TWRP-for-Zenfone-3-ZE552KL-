@@ -4,7 +4,7 @@ ALLOW_MISSING_DEPENDENCIES := true
 BUILD_BROKEN_DUP_RULES := true
 BUILD_BROKEN_ELF_PREBUILT_PRODUCT_COPY_FILES := true
 
-# Arquitetura (Snapdragon 625 / Cortex-A53)
+# Architecture (Snapdragon 625 / Cortex-A53)
 TARGET_ARCH := arm64
 TARGET_ARCH_VARIANT := armv8-a
 TARGET_CPU_ABI := arm64-v8a
@@ -19,24 +19,24 @@ TARGET_2ND_CPU_ABI2 := armeabi
 TARGET_2ND_CPU_VARIANT := generic
 TARGET_2ND_CPU_VARIANT_RUNTIME := cortex-a53
 
-# Plataforma
+# Platform
 TARGET_BOARD_PLATFORM := msm8953
 TARGET_BOOTLOADER_BOARD_NAME := msm8953
 TARGET_NO_BOOTLOADER := true
 TARGET_NO_RADIOIMAGE := true
 TARGET_USES_UEFI := false
 
-# Verificacao de aparelho (ajuste se o seu for outro modelo)
+# Device assert (adjust if your model differs)
 TARGET_OTA_ASSERT_DEVICE := Z012D,Z012DA,Z012DE,ASUS_Z012D,ASUS_Z012DA,ASUS_Z012DE,zenfone3
 
-# Kernel: extraido do recovery.img original por tools/unpack_recovery.py
-# (gera prebuilt/Image.gz-dtb, prebuilt/dt.img e prebuilt/params.mk)
+# Kernel: extracted from a stock image by tools/unpack_recovery.py
+# (generates prebuilt/Image.gz-dtb, prebuilt/dt.img and prebuilt/params.mk)
 ifeq ($(wildcard $(DEVICE_PATH)/prebuilt/params.mk),)
-$(error Rode tools/unpack_recovery.py com o recovery.img original antes de compilar)
+$(error Run tools/unpack_recovery.py on your stock boot.img or recovery.img before building)
 endif
 include $(DEVICE_PATH)/prebuilt/params.mk
 
-# Garante parametros que o recovery precisa, caso o boot.img nao os tenha
+# Make sure the recovery gets the parameters it needs if the source image lacks them
 ifeq (,$(findstring androidboot.bootdevice,$(BOARD_KERNEL_CMDLINE)))
 BOARD_KERNEL_CMDLINE += androidboot.bootdevice=7824900.sdhci
 endif
@@ -56,7 +56,7 @@ ifneq ($(wildcard $(DEVICE_PATH)/prebuilt/dt.img),)
 BOARD_MKBOOTIMG_ARGS += --dt $(DEVICE_PATH)/prebuilt/dt.img
 endif
 
-# Particoes (recovery = 32 MB, confirmado com dd no aparelho)
+# Partitions (recovery = 32 MB, confirmed with dd on the device)
 BOARD_FLASH_BLOCK_SIZE := 131072
 BOARD_RECOVERYIMAGE_PARTITION_SIZE := 33554432
 BOARD_HAS_LARGE_FILESYSTEM := true
@@ -85,8 +85,8 @@ TW_DEFAULT_BRIGHTNESS := 120
 TW_HAS_DOWNLOAD_MODE := false
 TW_NO_REBOOT_BOOTLOADER := false
 
-# Criptografia (FDE com chave em hardware Qualcomm)
+# Encryption (FDE with a Qualcomm hardware-backed key)
 TW_INCLUDE_CRYPTO := true
-# Usa o vold/keymaster/qseecomd do proprio LineageOS (em /system) para descriptografar o /data
+# Use the ROM's own vold/keymaster/qseecomd (from /system) to decrypt /data
 TW_CRYPTO_USE_SYSTEM_VOLD := true
 TW_CRYPTO_SYSTEM_VOLD_DEBUG := true

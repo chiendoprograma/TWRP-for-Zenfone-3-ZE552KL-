@@ -1,62 +1,129 @@
-# TWRP for Asus Zenfone 3 (ZE552KL / Z012D)
+# TWRP for ASUS Zenfone 3 (ZE552KL / Z012D)
 
-Device tree and GitHub Actions workflow to build a newer TWRP for the Asus Zenfone 3 (ZE552KL, Snapdragon 625 / msm8953) in the cloud, with no local Linux setup.
+A copy of a working **TWRP 3.1.0 recovery image for the ASUS Zenfone 3 (ZE552KL, codename Z012D)**, dumped unmodified from a device, plus an unfinished experiment to build a newer TWRP.
 
-> **Status:** untested. The device tree was written without access to the device, so always test with `fastboot boot` before flashing.
+> **Use at your own risk.** Flashing a recovery can leave a device unbootable. Back up your data and your current recovery first.
 
-## How it works
+## Download
 
-The workflow downloads the TWRP minimal manifest, extracts the kernel, cmdline and offsets from your stock `recovery.img` (via `tools/unpack_recovery.py`), builds `recovery.img`, and publishes it as a downloadable artifact.
+Get the image from the **[Releases](../../releases)** page (`twrp-3.1.0-ze552kl.img`, 32 MiB).
 
-## Usage
+Verify it after downloading:
 
-1. Pull your current recovery from the phone (while booted in TWRP):
+```
+sha256sum twrp-3.1.0-ze552kl.img
+```
+
+Expected SHA-256 (also in `SHA256SUMS.txt`):
+
+```
+0716bb1fa63676decd309c5b8e82d3cf3def76df760fa0c29bb4e20bbbb50832
+```
+
+## Image details
+
+| | |
+| --- | --- |
+| Device | ASUS Zenfone 3 ZE552KL (`ASUS_Z012D`), Snapdragon 625 (msm8953) |
+| Recovery | TWRP 3.1.0-0 |
+| Android base | 6.0.1 (MOB31K), 64-bit userspace |
+| Build date | 12 March 2017 |
+| Build properties | user `shakalaca`, host `build` |
+| Kernel | Linux 3.18.24 (built 12 March 2017), arm64, appended DTB |
+| Image size | 33,554,432 bytes (raw dump of the 32 MiB recovery partition) |
+| Boot parameters | page size 2048, header v0, cmdline `console=ttyHSL0,115200,n8 androidboot.console=ttyHSL0 androidboot.hardware=qcom msm_rtb.filter=0x237 ehci-hcd.park=3 lpm_levels.sleep_disabled=1 androidboot.bootdevice=7824900.sdhci earlycon=msm_hsl_uart,0x78af000 androidboot.selinux=permissive` |
+| Encryption support | Ships the Qualcomm hardware-crypto pieces (`qseecomd`, `libcryptfs_hw.so`, `libQSEEComAPI.so`, `keystore.msm8953.so`) intended for decrypting FDE-encrypted `/data` |
+
+The image was dumped as is and has not been modified. Decryption of `/data` depends on how your ROM encrypted it; please report your results in Issues.
+
+## Requirements
+
+- ASUS Zenfone 3 **ZE552KL**. Other Zenfone 3 variants are untested.
+- Unlocked bootloader.
+- [Android platform-tools](https://developer.android.com/tools/releases/platform-tools) (`adb` and `fastboot`) on your PC.
+
+## Install
+
+1. **Back up your current recovery** (while booted in the old recovery, which gives root over ADB):
 
    ```
-   adb shell dd if=/dev/block/bootdevice/by-name/recovery of=/sdcard/recovery.img
-   adb pull /sdcard/recovery.img
+   adb shell dd if=/dev/block/bootdevice/by-name/recovery of=/sdcard/recovery_backup.img
+   adb pull /sdcard/recovery_backup.img
    ```
 
-2. Compress it as `recovery.zip` (a zip containing `recovery.img`) and put it in `stock/`.
-   The zip keeps it under GitHub's 25 MB browser upload limit.
-3. Make sure `.github/workflows/build.yml` exists in the repository.
-4. Go to **Actions** > **Build TWRP (ZE552KL / Z012D)** > **Run workflow**. It builds `twrp-12.1` and `twrp-11` in parallel.
-5. After the build finishes (about 1.5 to 3 hours), download `recovery.img` from **Artifacts**.
+2. Reboot to the bootloader:
 
-## Testing
+   ```
+   adb reboot bootloader
+   ```
 
-Boot the image without flashing it:
+3. (Optional) Try it without flashing:
+
+   ```
+   fastboot boot twrp-3.1.0-ze552kl.img
+   ```
+
+4. Flash it:
+
+   ```
+   fastboot flash recovery twrp-3.1.0-ze552kl.img
+   fastboot reboot recovery
+   ```
+
+## Restore your previous recovery
 
 ```
-adb reboot bootloader
-fastboot boot recovery.img
+fastboot flash recovery recovery_backup.img
 ```
 
-If touch, display brightness and `/data` all work, flash it:
+## Troubleshooting
 
-```
-fastboot flash recovery recovery.img
-```
+- **`fastboot` times out or the transfer fails:** use a short data cable on a direct USB 2.0 port (no hub), and try an older platform-tools release (for example r33.0.3).
+- **Boots to fastboot instead of recovery:** flash your backup (see above) and make sure you used the image from this repository.
+- **`adb` says `Permission denied` on the dump command:** you are in Android, not in recovery. Reboot to recovery first.
 
-## Repository layout
+## Credits and licensing
+
+- The build properties embedded in the image show it was built by **shakalaca** on 12 March 2017. All credit for this build goes to its original author(s); this repository only redistributes the image unmodified.
+- **TWRP** is developed by [TeamWin](https://twrp.me) and is open source. The Linux kernel is licensed under GPLv2.
+- The image contains proprietary Qualcomm components (for example `qseecomd`) that belong to their respective owners.
+
+If you are the original author and would like the image credited differently or removed, please open an issue.
+
+---
+
+## Experimental: building a newer TWRP (unfinished)
+
+This repository also contains a work-in-progress device tree and a GitHub Actions workflow that tries to build a newer TWRP (`twrp-9.0` branch) for the ZE552KL in the cloud. **It is not finished and not recommended for daily use.**
+
+Status of the experimental build, as tested on a ZE552KL running LineageOS 16:
+
+| Feature | Status |
+| --- | --- |
+| Boots (with the kernel from the ROM's `boot.img`) | Works |
+| Touch and brightness | Work |
+| Partitions listed and mountable | Work |
+| Decrypting an encrypted `/data` | Fails (PIN is rejected) |
+| ADB over USB | Not working |
+| Builds with `twrp-11` / `twrp-12.1` | Do not boot with the stock TWRP kernel (it falls back to fastboot) |
+
+Things learned while building it:
+
+- The 2017 stock kernel was built for the old Android 6 TWRP and does not work with the newer TWRP userspace. Using the kernel from a running Android 9 ROM's `boot.img` makes it boot.
+- Android 8+ `init` no longer creates `/dev/block/bootdevice`, so `recovery/root/init.recovery.qcom.rc` creates the link.
+- Decryption needs the Qualcomm keymaster/`qseecomd` stack. The experimental tree tries `TW_CRYPTO_USE_SYSTEM_VOLD`, which is not confirmed to work.
+
+### Layout
 
 | Path | Purpose |
 | --- | --- |
-| `.github/workflows/build.yml` | Cloud build workflow |
-| `device/asus/Z012D/` | TWRP device tree (`BoardConfig.mk`, `recovery.fstab`, product makefiles) |
-| `tools/unpack_recovery.py` | Extracts kernel, dt and boot parameters from the stock recovery |
-| `stock/` | Put your stock `recovery.zip` here |
+| `.github/workflows/build.yml` | Cloud build workflow (run it from the **Actions** tab) |
+| `device/asus/Z012D/` | TWRP device tree (`BoardConfig.mk`, `recovery.fstab`, product makefiles, `recovery/root/` init scripts) |
+| `tools/unpack_recovery.py` | Extracts kernel, dt and boot parameters from a boot/recovery image |
+| `stock/` | Where you put `boot.zip` / `recovery.zip` for the build (see `stock/README.txt`) |
 
-## Known uncertainties
+### Build it yourself
 
-These values are common for msm8953 devices and were not verified on the device:
-
-- `TW_BRIGHTNESS_PATH` and `TW_INPUT_BLACKLIST` (display brightness, touch)
-- Encryption flags (`TW_INCLUDE_CRYPTO`, `encryptable=footer` in `recovery.fstab`), so `/data` may not decrypt
-- Whether the newer TWRP branches work with the stock kernel
-
-Partition names and the recovery partition size (32 MB) were checked on a real device.
-
-## Disclaimer
-
-Flash at your own risk. Back up your data first.
+1. Dump your ROM's boot partition and zip it as `stock/boot.zip` (the zip must contain `boot.img`).
+2. Open **Actions**, choose **Build TWRP (ZE552KL / Z012D)** and run the workflow.
+3. Download `recovery.img` from the run's **Artifacts** and test it with `fastboot boot` before flashing.
